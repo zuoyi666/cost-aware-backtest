@@ -12,14 +12,14 @@ In a controlled five-day holding experiment, booking gains and losses only at ex
 
 ![Daily volatility in basis points for the reference, marked and exit-only ledgers](research/overlapping_positions/figures/02-daily-risk.svg)
 
-[Reproduce the study](research/overlapping_positions/) · [Inspect the timing tests](tests/test_pnl_timing.py) · [Original fix](https://github.com/zuoyi666/cost-aware-backtest/pull/4)
+[Reproduce the study](research/overlapping_positions/) · [Timing tests](tests/test_pnl_timing.py) · [Overnight gaps and costs](tests/test_gaps_and_costs.py) · [Original fix](https://github.com/zuoyi666/cost-aware-backtest/pull/4)
 
 After [installation](#install), choose the check you need.
 
 | Purpose | Command |
 | --- | --- |
 | Reproduce the synthetic study and four figures | `python research/overlapping_positions/reproduce.py` |
-| Verify portfolio accounting | `python -m pytest -q tests/test_mark_to_market.py tests/test_pnl_timing.py` |
+| Verify portfolio accounting | `python -m pytest -q tests/test_mark_to_market.py tests/test_pnl_timing.py tests/test_gaps_and_costs.py` |
 | Smoke-test the CLI on a separate hourly fixture | `python cli.py run --experiment-name baseline` |
 
 ## What this project does
