@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="238" viewBox="0 0 680 238" role="img" aria-labelledby="tit desc">
+<title id="tit">Daily volatility of the same simulated book</title><desc id="desc">In basis points, daily volatility is 35.86 for the target basket, 35.87 when marked daily and 15.86 when booked only at exit.</desc>
+<rect x="0.00" y="0.00" width="680.00" height="238.00" fill="#faf9f5" rx="0"/>
+<text x="21.00" y="32.00" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#141e33" text-anchor="start" font-weight="700">Daily volatility</text>
+<text x="655.00" y="32.00" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#4e5e75" text-anchor="end" font-weight="400">basis points</text>
+<line x1="181.00" y1="50.00" x2="181.00" y2="196.00" stroke="#d2d7e0" stroke-width="1.1"/>
+<text x="181.00" y="220.00" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4e5e75" text-anchor="middle" font-weight="400">0</text>
+<line x1="280.50" y1="50.00" x2="280.50" y2="196.00" stroke="#d2d7e0" stroke-width="1.1"/>
+<text x="280.50" y="220.00" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4e5e75" text-anchor="middle" font-weight="400">10</text>
+<line x1="380.00" y1="50.00" x2="380.00" y2="196.00" stroke="#d2d7e0" stroke-width="1.1"/>
+<text x="380.00" y="220.00" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4e5e75" text-anchor="middle" font-weight="400">20</text>
+<line x1="479.50" y1="50.00" x2="479.50" y2="196.00" stroke="#d2d7e0" stroke-width="1.1"/>
+<text x="479.50" y="220.00" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4e5e75" text-anchor="middle" font-weight="400">30</text>
+<line x1="579.00" y1="50.00" x2="579.00" y2="196.00" stroke="#d2d7e0" stroke-width="1.1"/>
+<text x="579.00" y="220.00" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4e5e75" text-anchor="middle" font-weight="400">40</text>
+<text x="21.00" y="79.00" font-family="Arial, Helvetica, sans-serif" font-size="18.5" fill="#141e33" text-anchor="start" font-weight="700">Reference</text>
+<rect x="181.00" y="62.00" width="356.78" height="22.00" fill="#59677e" rx="0"/>
+<text x="656.00" y="80.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#59677e" text-anchor="end" font-weight="700">35.86</text>
+<text x="21.00" y="129.00" font-family="Arial, Helvetica, sans-serif" font-size="18.5" fill="#141e33" text-anchor="start" font-weight="700">Daily marks</text>
+<rect x="181.00" y="112.00" width="356.93" height="22.00" fill="#2447bc" rx="0"/>
+<text x="656.00" y="130.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#2447bc" text-anchor="end" font-weight="700">35.87</text>
+<text x="21.00" y="179.00" font-family="Arial, Helvetica, sans-serif" font-size="18.5" fill="#141e33" text-anchor="start" font-weight="700">Exit only</text>
+<rect x="181.00" y="162.00" width="157.84" height="22.00" fill="#b84827" rx="0"/>
+<text x="656.00" y="180.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#b84827" text-anchor="end" font-weight="700">15.86</text>
+</svg>

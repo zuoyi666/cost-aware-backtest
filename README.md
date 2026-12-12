@@ -6,6 +6,22 @@ This repository is the downstream execution layer for signal research projects s
 
 > **Status:** a finished prototype. It makes no performance claims: the bundled data is a small fixture built to exercise the pipeline.
 
+## Can a backtest get the volatility right on the wrong dates?
+
+In a controlled five-day holding experiment, booking gains and losses only at exit captured **44.24%** of the reference basket's daily volatility. Marking each holding daily captured **100.04%**. Delaying the entire series by one day still passed a volatility check, even as its same-day correlation with the basket fell close to zero.
+
+![Daily volatility in basis points for the reference, marked and exit-only ledgers](research/overlapping_positions/figures/02-daily-risk.svg)
+
+[Reproduce the study](research/overlapping_positions/) · [Inspect the timing tests](tests/test_pnl_timing.py) · [Original fix](https://github.com/zuoyi666/cost-aware-backtest/pull/4)
+
+After [installation](#install), choose the check you need.
+
+| Purpose | Command |
+| --- | --- |
+| Reproduce the synthetic study and four figures | `python research/overlapping_positions/reproduce.py` |
+| Verify portfolio accounting | `python -m pytest -q tests/test_mark_to_market.py tests/test_pnl_timing.py` |
+| Smoke-test the CLI on a separate hourly fixture | `python cli.py run --experiment-name baseline` |
+
 ## What this project does
 
 - reads external signals using a standardized long-format schema
@@ -45,8 +61,8 @@ Details are under [Current limitations](#current-limitations) below.
 ## How returns and costs are measured
 
 - **Timing.** A timestamp marks a bar. A signal stamped with bar t may use information up to the end of bar t, so the default `delay_bars: 1` enters at the next bar's open. `delay_bars: 0` is only safe if the signal is known before its own bar opens.
-- **Overlapping holdings.** Each signal bar starts a cohort that holds `1 / holding_period_bars` of the gross leverage, so with H overlapping cohorts the book's gross leverage stays at the target.
-- **Marked to market.** Every position is marked at the close of each bar it is held, and the book's P&L is summed per bar. Booking a cohort's whole holding-period P&L on its exit bar instead would understate volatility, by up to sqrt(H) when the signal persists, and overstate the Sharpe ratio by the same factor; `tests/test_mark_to_market.py` checks this.
+- **Overlapping holdings.** Each signal bar starts a cohort that holds `1 / holding_period_bars` of the gross leverage, so the target weights sum to the intended gross exposure when all H batches are active. Actual exposure can drift as prices change.
+- **Marked to market.** Each position contributes on every held bar. With stable holdings and small independent shocks of equal variance, recording profits only at exit can reduce measured volatility to approximately 1/√H of the reference level. This approximation is specific to those assumptions. For an unchanged positive mean, lower volatility increases the Sharpe ratio. For a negative mean, it makes the ratio more negative.
 - **Costs.** Commission and slippage per side, half the quoted spread at entry and at exit, each booked on the bar it is paid. An optional square-root impact term, off by default: per side, `impact_coefficient × daily volatility × sqrt(traded notional / ADV notional)`, with traded notional `|weight| × book_notional` and ADV notional the entry bar's ADV in shares times its entry price.
 - **Missing prices.** A fill without an entry or exit price (a halt, a delisting, a data gap) is dropped. The count is reported as `dropped_missing_price`, because a dropped exit can hide a loss.
 

@@ -54,9 +54,10 @@ def build_portfolio_timeseries(fills_df: pd.DataFrame, market_df: pd.DataFrame) 
     """The book's P&L per bar, marked to market, and its turnover per entry bar.
 
     Gross P&L comes from `_mark_to_market_rows`, so overlapping cohorts each contribute on every
-    bar they are held. (Booking a cohort's whole holding-period P&L on its exit bar instead
-    understates the series' volatility, by up to sqrt(holding period) when signals persist, and
-    overstates its Sharpe ratio by the same factor.) Costs are booked when they are paid: the entry
+    bar they are held. Exit-only accounting can smooth daily returns. With stable positions,
+    small independent shocks and constant variance, volatility can be approximately
+    1/sqrt(holding period) of the held book's. The Sharpe effect depends on the mean.
+    Costs are booked when they are paid: the entry
     part on the entry bar, the exit part on the exit bar. Every bar from the first entry to the last
     exit is a row; a bar without positions has zero P&L.
     """

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="220" viewBox="0 0 680 220" role="img" aria-labelledby="tit desc">
+<title id="tit">A one-day delay passes the volatility check</title><desc id="desc">The delayed series has almost the same volatility but loses its same-day correlation with the reference.</desc>
+<rect x="0.00" y="0.00" width="680.00" height="220.00" fill="#faf9f5" rx="0"/>
+<text x="22.00" y="33.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#141e33" text-anchor="start" font-weight="700">Timing check</text>
+<text x="430.00" y="33.00" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#4e5e75" text-anchor="end" font-weight="400">Volatility ratio</text>
+<text x="656.00" y="33.00" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#4e5e75" text-anchor="end" font-weight="400">Same-day correlation</text>
+<line x1="22.00" y1="53.00" x2="658.00" y2="53.00" stroke="#d2d7e0" stroke-width="1.2"/>
+<text x="22.00" y="89.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#2447bc" text-anchor="start" font-weight="700">Daily marks</text>
+<text x="430.00" y="89.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#2447bc" text-anchor="end" font-weight="700">1.00044</text>
+<text x="656.00" y="89.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#2447bc" text-anchor="end" font-weight="700">0.99994</text>
+<text x="22.00" y="139.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#b84827" text-anchor="start" font-weight="700">One day late</text>
+<text x="430.00" y="139.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#b84827" text-anchor="end" font-weight="700">1.00010</text>
+<text x="656.00" y="139.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#b84827" text-anchor="end" font-weight="700">−0.01219</text>
+<text x="22.00" y="189.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#141e33" text-anchor="start" font-weight="700">Exit only</text>
+<text x="430.00" y="189.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#141e33" text-anchor="end" font-weight="700">0.44242</text>
+<text x="656.00" y="189.00" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#141e33" text-anchor="end" font-weight="700">0.42941</text>
+</svg>

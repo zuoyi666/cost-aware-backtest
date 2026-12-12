@@ -43,3 +43,4 @@ data/interim/*
 data/processed/*.parquet
 data/processed/*.feather
 data/processed/*.pkl
+/research/overlapping_positions/results/
