@@ -23,8 +23,10 @@ def apply_transaction_costs(
       back to `half_spread_bps`);
     - impact (off by default): the square-root law, charged on each side,
       `impact_coefficient * daily_volatility * sqrt(traded_notional / adv_notional)`, where
-      traded notional is `|weight| * book_notional` and ADV notional is the entry bar's ADV
-      in shares times its entry price. A fill without ADV pays no impact.
+      traded notional is `|weight| * book_notional` and ADV notional is the previous observed
+      bar's ADV in shares times the entry price. Both sides use the same entry estimate.
+      Without positive ADV or an available volatility estimate this model charges zero
+      impact. Realised entry-bar volume is never used as a fallback.
     """
     if fills_df.empty:
         return fills_df
