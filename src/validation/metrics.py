@@ -22,7 +22,7 @@ def _mark_to_market_rows(fills_df: pd.DataFrame, market_df: pd.DataFrame) -> pd.
     schedule = pd.Index(sorted(market_df["timestamp"].drop_duplicates().tolist()))
     closes = (
         market_df.pivot_table(index="timestamp", columns="asset", values="close", aggfunc="last")
-        .reindex(schedule)
+        .reindex(index=schedule, columns=market_df["asset"].unique())
         .ffill()
     )
     column_of = {asset: i for i, asset in enumerate(closes.columns)}
@@ -114,7 +114,9 @@ def _safe_float(value: float | int | np.floating | np.integer | None) -> float |
 def _compute_drawdown(wealth: pd.Series) -> float | None:
     if wealth.empty:
         return None
-    running_max = wealth.cummax()
+    # Wealth is normalised to 1 before the first return. A first-bar loss
+    # already constitutes a drawdown, even if the series never recovers.
+    running_max = wealth.cummax().clip(lower=1.0)
     drawdown = wealth / running_max - 1.0
     return _safe_float(drawdown.min())
 

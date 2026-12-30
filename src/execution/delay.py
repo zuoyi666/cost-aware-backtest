@@ -64,6 +64,12 @@ def resolve_execution_fills(
             "volatility_20d": "entry_volatility_20d",
         }
     )
+    # Treat supplied and estimated liquidity/risk values alike. Today's
+    # completed volume and close cannot price today's opening trade.
+    entry_market = entry_market.sort_values(["asset", "entry_timestamp"]).reset_index(drop=True)
+    impact_inputs = ["entry_adv", "entry_volatility_20d"]
+    entry_market[impact_inputs] = entry_market.groupby("asset", sort=False)[impact_inputs].shift(1)
+
     exit_market = market_df[exit_columns].rename(
         columns={
             "timestamp": "exit_timestamp",
@@ -72,8 +78,8 @@ def resolve_execution_fills(
         }
     )
 
-    fills = fills.merge(entry_market, on=["entry_timestamp", "asset"], how="left")
-    fills = fills.merge(exit_market, on=["exit_timestamp", "asset"], how="left")
+    fills = fills.merge(entry_market, on=["entry_timestamp", "asset"], how="left", validate="many_to_one")
+    fills = fills.merge(exit_market, on=["exit_timestamp", "asset"], how="left", validate="many_to_one")
     fills["entry_price"] = pd.to_numeric(fills["entry_price"], errors="coerce")
     fills["exit_price"] = pd.to_numeric(fills["exit_price"], errors="coerce")
     scheduled = len(fills)
@@ -86,7 +92,7 @@ def resolve_execution_fills(
     fills["realized_return"] = fills["exit_price"] / fills["entry_price"] - 1.0
     fills["gross_pnl"] = fills["target_weight"] * fills["realized_return"]
     fills["turnover"] = 2.0 * fills["target_weight"].abs()
-    fills["entry_adv"] = fills["entry_adv"].fillna(fills["entry_volume"])
+    fills["entry_adv"] = fills["entry_adv"].fillna(0.0)
     fills["entry_volatility_20d"] = fills["entry_volatility_20d"].fillna(0.0)
     fills["entry_spread_bps"] = fills["entry_spread_bps"].fillna(0.0)
     fills["exit_spread_bps"] = fills["exit_spread_bps"].fillna(0.0)

@@ -20,6 +20,7 @@ After [installation](#install), choose the check you need.
 | --- | --- |
 | Reproduce the synthetic study and four figures | `python research/overlapping_positions/reproduce.py` |
 | Verify portfolio accounting | `python -m pytest -q tests/test_mark_to_market.py tests/test_pnl_timing.py tests/test_gaps_and_costs.py` |
+| Check first-bar losses, quote uniqueness and opening impact | `python -m pytest -q tests/test_execution_boundaries.py` |
 | Smoke-test the CLI on a separate hourly fixture | `python cli.py run --experiment-name baseline` |
 
 ## What this project does
@@ -63,8 +64,10 @@ Details are under [Current limitations](#current-limitations) below.
 - **Timing.** A timestamp marks a bar. A signal stamped with bar t may use information up to the end of bar t, so the default `delay_bars: 1` enters at the next bar's open. `delay_bars: 0` is only safe if the signal is known before its own bar opens.
 - **Overlapping holdings.** Each signal bar starts a cohort that holds `1 / holding_period_bars` of the gross leverage, so the target weights sum to the intended gross exposure when all H batches are active. Actual exposure can drift as prices change.
 - **Marked to market.** Each position contributes on every held bar. With stable holdings and small independent shocks of equal variance, recording profits only at exit can reduce measured volatility to approximately 1/√H of the reference level. This approximation is specific to those assumptions. For an unchanged positive mean, lower volatility increases the Sharpe ratio. For a negative mean, it makes the ratio more negative.
-- **Costs.** Commission and slippage per side, half the quoted spread at entry and at exit, each booked on the bar it is paid. An optional square-root impact term, off by default: per side, `impact_coefficient × daily volatility × sqrt(traded notional / ADV notional)`, with traded notional `|weight| × book_notional` and ADV notional the entry bar's ADV in shares times its entry price.
-- **Missing prices.** A fill without an entry or exit price (a halt, a delisting, a data gap) is dropped. The count is reported as `dropped_missing_price`, because a dropped exit can hide a loss.
+- **Costs.** Commission and slippage per side, half the quoted spread at entry and at exit, each booked on the bar it is paid. Each side uses the original target notional. Optional impact defaults to zero. With impact enabled, the per-side rate is `coefficient × volatility × sqrt(traded notional / ADV notional)`. Both sides use one entry estimate. A spread quote must be known at the trade.
+- **Impact timing.** Supplied ADV and volatility are end-of-bar observations. Both are lagged one observed bar per asset when resolving fills. Missing estimates fall back to rolling volume means and sample close-return volatility over up to 20 bars, before the lag. These are daily estimates only on daily bars. Insufficient history or unavailable liquidity produces zero impact and can understate costs.
+- **Wealth.** Compounded drawdown includes starting wealth of one. A first-bar loss of 10% followed by a flat bar has a maximum drawdown of −10%. For fixed-notional accounting checks compare sums of bar P&L with fills before compounding.
+- **Missing prices.** Each timestamp and asset may have only one quote. A row with a missing close still anchors its scheduled bar. A fill without the required entry or exit price (a halt, a delisting, a data gap) is dropped. The count is reported as `dropped_missing_price`, because a dropped exit can hide a loss.
 
 ## End-to-End Workflow
 
@@ -95,21 +98,26 @@ Adapter behavior:
 - coerces `horizon` into the backtest repo's filter-friendly string representation
 - fails fast on malformed required values or duplicate downstream signal keys
 
-Example upstream-backed run:
+### Reconcile the signal horizon and the execution clock
+
+Use two trusted local checkouts. Install both sets of requirements in one Python environment. From this repository run
 
 ```bash
-python cli.py run \
-  --experiment-name news_to_signal_integration \
-  --run-name exp_20260323_news_to_signal_signal_full \
-  --signal-path ../news-to-signal/artifacts/runs/exp_20260319_004234_baseline \
-  --market-data-path data/processed/news_to_signal_market_data.csv \
-  --signal-name signal_full \
-  --signal-version v1 \
-  --horizon 5 \
-  --bars-per-day 1 \
-  --start 2026-03-05 \
-  --end 2026-03-11
+python -m pip install -r requirements.txt -r ../news-to-signal/requirements.txt
+NEWS_TO_SIGNAL_ROOT=../news-to-signal python -m pytest -q integration/news_to_signal.py
 ```
+
+[The integration tests](integration/news_to_signal.py) run the producer in a separate process. They check a real Parquet/manifest handoff using synthetic data, with no external data request. One fixture supplies ranks directly. Another scores six invented headlines for four names and repeats the handoff with the headlines reversed. It checks the dictionary scores, weights, fills and net ledger.
+
+The first fixture uses a Monday signal and repeats it on the preceding Saturday. The first observed session is Monday in both cases. The producer's `horizon=5` identifies a label. It does not configure execution.
+
+| Execution choice | Entry | Exit | AAA gross simple return |
+|---|---|---|---:|
+| Default, three bars | 3 Mar open 100 | 5 Mar close 97 | −3% |
+| Only change holding period to five | 3 Mar open 100 | 9 Mar close 103 | +3% |
+| Match the five close intervals | 3 Mar close 110 | 10 Mar close 121 | +10% |
+
+Only the last case matches the upstream log label after applying `log1p` to the simple return. The entry and exit bars both count, so use a one-bar delay, six held bars and close prices on both sides for this comparison. All three are unweighted single-name results for invented prices in March 2026. A different holding period also changes cohort size. These checks cover one bar per day, a shared calendar and fees on both sides. A market-wide absent session, timestamps across exchanges and vendor delivery times need separate validation.
 
 ## Standardized signal schema contract
 
@@ -249,6 +257,6 @@ See [GITHUB_PUBLISH_CHECKLIST.md](GITHUB_PUBLISH_CHECKLIST.md) for a short pre-p
 - Fills with a missing entry or exit price are dropped and counted, not repaired.
 - `summary.md` lists every robustness scenario, with the base case as the primary result; no scenario is singled out as the best.
 - The current sample experiment uses deterministic fixture data rather than historical exchange-quality intraday data.
-- The upstream integration example uses a real `news-to-signal` signal export but a deterministic aligned market-data fixture.
+- The upstream integration exercises the real export and ingestion functions on synthetic headlines and prices.
 - One run evaluates one `signal_name` at a time.
 - This project prioritizes clean research plumbing over advanced market microstructure modeling.
